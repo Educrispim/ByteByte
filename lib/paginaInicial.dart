@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 
-class PaginaInicial extends StatelessWidget {
+class PaginaInicial extends StatefulWidget {
   const PaginaInicial({super.key});
+
+  @override
+  State<PaginaInicial> createState() => _PaginaInicialState();
+}
+
+class _PaginaInicialState extends State<PaginaInicial> {
+  final TextEditingController _controller = TextEditingController();
+  String? _mensagemErro;
+  String? _termoPesquisado;
 
   // Como se fosse um construtor pra as imagens em pixelart
   Widget _imagemPixelArt(String caminho, double tamanho) {
@@ -14,12 +23,10 @@ class PaginaInicial extends StatelessWidget {
   }
 
   // Card de receita com imagem, descrição e tempo estimado
-  Widget _cartaoReceita(
-    String nome,
-    String caminhoIcone,
-    String descricao,
-    String tempoEstimado,
-  ) {
+  Widget _cartaoReceita(String nome,
+      String caminhoIcone,
+      String descricao,
+      String tempoEstimado,) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -89,19 +96,43 @@ class PaginaInicial extends StatelessWidget {
     );
   }
 
-  // Barra de pesquisa com TextField e botão de buscar(que não leva a nada ainda)
+  String? _validar(String valor) {
+    final trimado = valor.trim();
+    if (trimado.isEmpty) {
+      return 'Digite algo para pesquisar.\nNão é permitido enviar uma consulta vazia.';
+    }
+    if (trimado.length < 3) {
+      return 'Digite pelo menos 3 caracteres para pesquisar.\nExemplo: "bolo", "pizza".';
+    }
+    return null;
+  }
+
+  void _realizarBusca() {
+    final erro = _validar(_controller.text);
+    setState(() {
+      _mensagemErro = erro;
+      if (erro == null) {
+        _termoPesquisado = _controller.text.trim();
+      }
+    });
+  }
+
   Widget _barraDeBusca(BuildContext contexto) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Campo de texto para digitar a busca
         TextField(
+          controller: _controller,
           decoration: InputDecoration(
             prefixIcon: Padding(
               padding: const EdgeInsets.all(10),
               child: _imagemPixelArt('assets/lupa.png', 40),
             ),
             hintText: 'Buscar receitas...',
+            // Exibe a mensagem de erro abaixo do campo quando inválido
+            errorText: _mensagemErro,
+            errorMaxLines: 3,
             filled: true,
             fillColor: Colors.grey[200],
             border: OutlineInputBorder(
@@ -111,9 +142,9 @@ class PaginaInicial extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        // Botão de buscar (funcional, sem ação por enquanto)
+        // Botão de buscar — só inicia pesquisa se a entrada for válida
         ElevatedButton(
-          onPressed: () {},
+          onPressed: _realizarBusca,
           style: ElevatedButton.styleFrom(
             backgroundColor: Color(0xFF3e8948),
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -123,6 +154,18 @@ class PaginaInicial extends StatelessWidget {
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
           ),
         ),
+        // Feedback do termo pesquisado — exibido após busca válida
+        if (_termoPesquisado != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              'Mostrando resultados para: "$_termoPesquisado"',
+              style: const TextStyle(
+                fontStyle: FontStyle.italic,
+                color: Colors.black54,
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -202,3 +245,6 @@ class PaginaInicial extends StatelessWidget {
     );
   }
 }
+
+
+
