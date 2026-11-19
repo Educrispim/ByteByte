@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:projetoflutteraula02/paginaExplorar.dart';
+import 'package:projetoflutteraula02/paginaFavoritos.dart';
 
 class PaginaInicial extends StatefulWidget {
   const PaginaInicial({super.key});
@@ -12,6 +14,12 @@ class _PaginaInicialState extends State<PaginaInicial> {
   String? _mensagemErro;
   String? _termoPesquisado;
 
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   // Como se fosse um construtor pra as imagens em pixelart
   Widget _imagemPixelArt(String caminho, double tamanho) {
     return Image.asset(
@@ -23,60 +31,77 @@ class _PaginaInicialState extends State<PaginaInicial> {
   }
 
   // Card de receita com imagem, descrição e tempo estimado
-  Widget _cartaoReceita(String nome,
+  Widget _cartaoReceita(
+      String nome,
       String caminhoIcone,
       String descricao,
-      String tempoEstimado,) {
+      String tempoEstimado,
+      ) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(0),
+        border: Border.all(color: Colors.black, width: 2.0),
         boxShadow: const [
           BoxShadow(
-            color: Colors.black12,
-            blurRadius: 4,
-            offset: Offset(0, 2),
+            color: Color(0xff1E352F),
+            blurRadius: 0,
+            offset: Offset(6, 5),
+            spreadRadius: 1,
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Ícone pixel art + nome da receita
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _imagemPixelArt(caminhoIcone, 32),
+              // Espaço reservado para imagem da receita
+              Container(
+                height: 72,
+                width: 72,
+                color: Colors.grey[300],
+                child: const Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.image, size: 48, color: Colors.grey),
+                    SizedBox(height: 4),
+                  ],
+                ),
+              ),
               const SizedBox(width: 10),
-              Text(
-                nome,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Ícone e nome da receita
+                    Row(
+                      children: [
+                        _imagemPixelArt(caminhoIcone, 25),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            nome,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    // Breve descrição da receita
+                    Text(
+                      descricao,
+                      style: const TextStyle(fontSize: 12, color: Colors.black87),
+                    ),
+                  ],
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 10),
-          // Espaço reservado para imagem da receita(futuramente tenho que adicionar kkkk)
-          Container(
-            height: 140,
-            width: double.infinity,
-            color: Colors.grey[300],
-            child: const Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.image, size: 48, color: Colors.grey),
-                SizedBox(height: 4),
-                Text('Imagem da receita', style: TextStyle(color: Colors.grey)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          // Breve descrição da receita
-          Text(
-            descricao,
-            style: const TextStyle(fontSize: 14, color: Colors.black87),
           ),
           const SizedBox(height: 10),
           // Tempo estimado no canto inferior direito
@@ -121,40 +146,108 @@ class _PaginaInicialState extends State<PaginaInicial> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Campo de texto para digitar a busca
-        TextField(
-          controller: _controller,
-          decoration: InputDecoration(
-            prefixIcon: Padding(
-              padding: const EdgeInsets.all(10),
-              child: _imagemPixelArt('assets/lupa.png', 40),
-            ),
-            hintText: 'Buscar receitas...',
-            // Exibe a mensagem de erro abaixo do campo quando inválido
-            errorText: _mensagemErro,
-            errorMaxLines: 3,
-            filled: true,
-            fillColor: Colors.grey[200],
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Color(0xFF3e8948),),
-            ),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0xff1E352F),
+                        blurRadius: 0,
+                        offset: Offset(6, 5),
+                        spreadRadius: 1,
+                      ),
+                    ],
+                  ),
+                  child: TextField(
+                    controller: _controller,
+                    maxLines: null,
+                    expands: true,
+                    textAlignVertical: TextAlignVertical.center,
+                    decoration: InputDecoration(
+                      prefixIcon: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: _imagemPixelArt('assets/lupa.png', 24),
+                      ),
+                      hintText: 'Buscar receitas...',
+                      filled: true,
+                      fillColor: Colors.grey[200],
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: Colors.black, width: 2.0),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(
+                          color: _mensagemErro != null ? Colors.red : Colors.black,
+                          width: 2.0,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(
+                          color: _mensagemErro != null ? Colors.red : Colors.black,
+                          width: 2.0,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0xff1E352F),
+                      blurRadius: 0,
+                      offset: Offset(6, 5),
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: ElevatedButton(
+                  onPressed: _realizarBusca,
+                  style: ElevatedButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    minimumSize: Size.zero,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.zero,
+                    ),
+                    side: const BorderSide(color: Colors.black, width: 2.0),
+                    backgroundColor: const Color(0xFF56E39F),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                  ),
+                  child: const Text(
+                    'Buscar',
+                    style: TextStyle(
+                      color: Color(0xFF1E352F),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 12),
-        // Botão de buscar — só inicia pesquisa se a entrada for válida
-        ElevatedButton(
-          onPressed: _realizarBusca,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Color(0xFF3e8948),
-            padding: const EdgeInsets.symmetric(vertical: 12),
+
+        if (_mensagemErro != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              _mensagemErro!,
+              style: const TextStyle(color: Colors.red, fontSize: 12),
+            ),
           ),
-          child: const Text(
-            'Buscar',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          ),
-        ),
-        // Feedback do termo pesquisado — exibido após busca válida
+
         if (_termoPesquisado != null)
           Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -174,27 +267,47 @@ class _PaginaInicialState extends State<PaginaInicial> {
   Widget _barraInferior() {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      color: Colors.white,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Colors.black, width: 2.0)),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           // Explorar
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _imagemPixelArt('assets/compass.png', 40),
-              const SizedBox(height: 4),
-              const Text('Explorar', style: TextStyle(fontSize: 12)),
-            ],
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PaginaExplorar()),
+              );
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _imagemPixelArt('assets/compass.png', 40),
+                const SizedBox(height: 4),
+                const Text('Explorar', style: TextStyle(fontSize: 12)),
+              ],
+            ),
           ),
+
           // Favoritos
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _imagemPixelArt('assets/favoritos.png', 70),
-              const SizedBox(height: 4),
-              const Text('Favoritos', style: TextStyle(fontSize: 12)),
-            ],
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PaginaFavoritos()),
+              );
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _imagemPixelArt('assets/favoritos.png', 40),
+                const SizedBox(height: 4),
+                const Text('Favoritos', style: TextStyle(fontSize: 12)),
+              ],
+            ),
           ),
         ],
       ),
@@ -202,49 +315,51 @@ class _PaginaInicialState extends State<PaginaInicial> {
   }
 
   @override
-  Widget build(BuildContext contexto) {
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Byte a Byte', style: TextStyle(color: Colors.white),),
-        backgroundColor: Color(0xFF3e8948),
+        title: const Text(
+          'ByteByte',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: const Color(0xFF3e8948),
+        shape: const Border(
+          bottom: BorderSide(color: Colors.black, width: 2.0),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Container(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-              const Text(
-                'Bem-vindo ao seu Mundo Digital de Receitas!',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 24),
-              // Barra de pesquisa e botão
-              _barraDeBusca(contexto),
-              const SizedBox(height: 24),
-              // Lista de receitas
-              _cartaoReceita(
-                'Pizza Margherita',
-                'assets/pizza.png',
-                'Pizza tradicional com molho de tomate, mozzarella fresca e folhas de manjericão.',
-                '30 min',
-              ),
-              const SizedBox(height: 16),
-              _cartaoReceita(
-                'Sopa de Legumes',
-                'assets/sopaLegume.png',
-                'Sopa nutritiva com cenoura, batata, abóbora e temperos frescos da horta.',
-                '45 min',
-              ),              const SizedBox(height: 16),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 20),
+            const Text(
+              'Bem-vindo ao seu Mundo Digital de Receitas!',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0XFF1E352F)),
+            ),
+            const SizedBox(height: 24),
+            // Barra de pesquisa e botão
+            _barraDeBusca(context),
+            const SizedBox(height: 24),
+            // Lista de receitas
+            _cartaoReceita(
+              'Pizza Margherita',
+              'assets/pizza.png',
+              'Pizza tradicional com molho de tomate, mozzarella fresca e folhas de manjericão.',
+              '30 min',
+            ),
+            const SizedBox(height: 16),
+            _cartaoReceita(
+              'Sopa de Legumes',
+              'assets/sopaLegume.png',
+              'Sopa nutritiva com cenoura, batata, abóbora e temperos frescos da horta.',
+              '45 min',
+            ),
+            const SizedBox(height: 16),
+          ],
         ),
       ),
       bottomNavigationBar: _barraInferior(),
     );
   }
 }
-
-
-
