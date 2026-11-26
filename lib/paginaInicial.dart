@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:projetoflutteraula02/favoritosEstado.dart';
 import 'package:projetoflutteraula02/paginaExplorar.dart';
 import 'package:projetoflutteraula02/paginaFavoritos.dart';
 import 'package:projetoflutteraula02/receita.dart';
 import 'package:projetoflutteraula02/receita_api.dart';
+import 'package:projetoflutteraula02/paginaDetalhes.dart';
 
 class PaginaInicial extends StatefulWidget {
-  const PaginaInicial({super.key});
+  final FavoritosEstado favoritosEstado;
+  const PaginaInicial({super.key, required this.favoritosEstado});
 
   @override
   State<PaginaInicial> createState() => _PaginaInicialState();
@@ -107,110 +110,123 @@ class _PaginaInicialState extends State<PaginaInicial> {
         ? receita.tiposRefeicao.join(', ')
         : 'Receita deliciosa';
 
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(0),
-        border: Border.all(color: Colors.black, width: 2.0),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0xff1E352F),
-            blurRadius: 0,
-            offset: Offset(6, 5),
-            spreadRadius: 1,
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PaginaDetalhes(
+              receita: receita,
+              favoritosEstado: widget.favoritosEstado,
+            ),
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Espaço reservado para imagem da receita
-              ClipRRect(
-                borderRadius: BorderRadius.zero,
-                child: Image.network(
-                  receita.imagem,
-                  height: 72,
-                  width: 72,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      height: 72,
-                      width: 72,
-                      color: Colors.grey[300],
-                      child: const Icon(
-                        Icons.restaurant,
-                        size: 26,
-                        color: Colors.grey,
-                      ),
-                    );
-                  },
-                  loadingBuilder: (context, child, loadingProgress) {
-                    if (loadingProgress == null) return child;
-                    return Container(
-                      height: 72,
-                      width: 72,
-                      color: Colors.grey[300],
-                      child: const Center(
-                        child: SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(0),
+          border: Border.all(color: Colors.black, width: 2.0),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0xff1E352F),
+              blurRadius: 0,
+              offset: Offset(6, 5),
+              spreadRadius: 1,
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Espaço reservado para imagem da receita
+                ClipRRect(
+                  borderRadius: BorderRadius.zero,
+                  child: Image.network(
+                    receita.imagem,
+                    height: 72,
+                    width: 72,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        height: 72,
+                        width: 72,
+                        color: Colors.grey[300],
+                        child: const Icon(
+                          Icons.restaurant,
+                          size: 26,
+                          color: Colors.grey,
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Container(
+                        height: 72,
+                        width: 72,
+                        color: Colors.grey[300],
+                        child: const Center(
+                          child: SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Nome da receita
-                    Text(
-                      receita.nome,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Nome da receita
+                      Text(
+                        receita.nome,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 2,
+                        overflow:
+                            TextOverflow.ellipsis, // Corta nomes muito longos
                       ),
-                      maxLines: 2,
-                      overflow:
-                          TextOverflow.ellipsis, // Corta nomes muito longos
-                    ),
-                    const SizedBox(height: 6),
-                    // Tipos de refeição
-                    Text(
-                      descricao,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.black87,
+                      const SizedBox(height: 6),
+                      // Tipos de refeição
+                      Text(
+                        descricao,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.black87,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          // Tempo estimado no canto inferior direito
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              const Icon(Icons.access_time, size: 16, color: Colors.black54),
-              const SizedBox(width: 4),
-              Text(
-                'Tempo estimado: $tempoTexto',
-                style: const TextStyle(fontSize: 12, color: Colors.black54),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+            const SizedBox(height: 10),
+            // Tempo estimado no canto inferior direito
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                const Icon(Icons.access_time, size: 16, color: Colors.black54),
+                const SizedBox(width: 4),
+                Text(
+                  'Tempo estimado: $tempoTexto',
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -413,7 +429,10 @@ class _PaginaInicialState extends State<PaginaInicial> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const PaginaExplorar()),
+                MaterialPageRoute(
+                  builder: (_) =>
+                      PaginaExplorar(favoritosEstado: widget.favoritosEstado),
+                ),
               );
             },
             child: Column(
@@ -431,7 +450,10 @@ class _PaginaInicialState extends State<PaginaInicial> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const PaginaFavoritos()),
+                MaterialPageRoute(
+                  builder: (_) =>
+                      PaginaFavoritos(favoritosEstado: widget.favoritosEstado),
+                ),
               );
             },
             child: Column(
