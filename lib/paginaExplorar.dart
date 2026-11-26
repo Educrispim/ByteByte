@@ -23,7 +23,7 @@ class _PaginaExplorarState extends State<PaginaExplorar> {
     {
       'titulo': 'Café da Manhã',
       'tipoApi': 'Breakfast',
-      'icone': Icons.free_breakfast,
+      'imagem': 'assets/cafeManha.png',
     },
     {'titulo': 'Almoço', 'tipoApi': 'Lunch', 'imagem': 'assets/sopaLegume.png'},
     {'titulo': 'Jantar', 'tipoApi': 'Dinner', 'imagem': 'assets/pizza.png'},
@@ -162,10 +162,11 @@ class _PaginaExplorarState extends State<PaginaExplorar> {
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      const Icon(
-                        Icons.error_outline,
-                        size: 48,
-                        color: Colors.red,
+                      Image.asset(
+                        'assets/Alerta.png',
+                        width: 48,
+                        height: 48,
+                        filterQuality: FilterQuality.none,
                       ),
                       const SizedBox(height: 12),
                       Text(
@@ -315,7 +316,14 @@ class _PaginaExplorarState extends State<PaginaExplorar> {
                     width: 64,
                     height: 64,
                     color: Colors.grey[300],
-                    child: const Icon(Icons.restaurant, color: Colors.grey),
+                    child: Center(
+                      child: Image.asset(
+                        'assets/fallback.png',
+                        width: 36,
+                        height: 36,
+                        filterQuality: FilterQuality.none,
+                      ),
+                    ),
                   );
                 },
               ),
@@ -337,10 +345,11 @@ class _PaginaExplorarState extends State<PaginaExplorar> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(
-                        Icons.access_time,
-                        size: 14,
-                        color: Colors.black54,
+                      Image.asset(
+                        'assets/relogio.png',
+                        width: 14,
+                        height: 14,
+                        filterQuality: FilterQuality.none,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -352,7 +361,12 @@ class _PaginaExplorarState extends State<PaginaExplorar> {
                       ),
                       if (receita.avaliacao != null) ...[
                         const SizedBox(width: 12),
-                        const Icon(Icons.star, size: 14, color: Colors.amber),
+                        Image.asset(
+                          'assets/estrela.png',
+                          width: 14,
+                          height: 14,
+                          filterQuality: FilterQuality.none,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           receita.avaliacao!.toStringAsFixed(1),

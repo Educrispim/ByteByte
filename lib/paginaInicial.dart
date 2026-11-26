@@ -156,10 +156,8 @@ class _PaginaInicialState extends State<PaginaInicial> {
                         height: 72,
                         width: 72,
                         color: Colors.grey[300],
-                        child: const Icon(
-                          Icons.restaurant,
-                          size: 26,
-                          color: Colors.grey,
+                        child: Center(
+                          child: _imagemPixelArt('assets/fallback.png', 36),
                         ),
                       );
                     },
@@ -217,7 +215,7 @@ class _PaginaInicialState extends State<PaginaInicial> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                const Icon(Icons.access_time, size: 16, color: Colors.black54),
+                _imagemPixelArt('assets/relogio.png', 16),
                 const SizedBox(width: 4),
                 Text(
                   'Tempo estimado: $tempoTexto',
@@ -516,11 +514,7 @@ class _PaginaInicialState extends State<PaginaInicial> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
-                        Icons.error_outline,
-                        size: 64,
-                        color: Colors.red,
-                      ),
+                      _imagemPixelArt('assets/Alerta.png', 64),
                       const SizedBox(height: 16),
                       const Text(
                         'Erro ao carregar receitas',
@@ -564,16 +558,16 @@ class _PaginaInicialState extends State<PaginaInicial> {
                   padding: const EdgeInsets.all(32),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      Icon(Icons.search_off, size: 64, color: Colors.black38),
-                      SizedBox(height: 16),
-                      Text(
+                    children: [
+                      _imagemPixelArt('assets/buscaVazia.png', 64),
+                      const SizedBox(height: 16),
+                      const Text(
                         'Nenhuma receita encontrada.',
                         style: TextStyle(fontSize: 18, color: Colors.black54),
                         textAlign: TextAlign.center,
                       ),
-                      SizedBox(height: 8),
-                      Text(
+                      const SizedBox(height: 8),
+                      const Text(
                         'Tente buscar por outro termo.',
                         style: TextStyle(fontSize: 14, color: Colors.black38),
                         textAlign: TextAlign.center,

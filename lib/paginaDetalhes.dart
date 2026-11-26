@@ -58,9 +58,11 @@ class _PaginaDetalhesState extends State<PaginaDetalhes> {
             onPressed: () {
               widget.favoritosEstado.alternarFavorito(widget.receita);
             },
-            icon: Icon(
-              isFavorito ? Icons.favorite : Icons.favorite_border,
-              color: isFavorito ? Colors.red : Colors.white,
+            icon: Image.asset(
+              isFavorito ? 'assets/favoritos.png' : 'assets/favoritosVazio.png',
+              width: 26,
+              height: 26,
+              filterQuality: FilterQuality.none,
             ),
           ),
         ],
@@ -132,17 +134,27 @@ class _PaginaDetalhesState extends State<PaginaDetalhes> {
               errorBuilder: (context, error, stackTrace) {
                 return Container(
                   color: Colors.grey[300],
-                  child: const Icon(
-                    Icons.restaurant,
-                    size: 80,
-                    color: Colors.grey,
+                  child: Center(
+                    child: Image.asset(
+                      'assets/fallback.png',
+                      width: 80,
+                      height: 80,
+                      filterQuality: FilterQuality.none,
+                    ),
                   ),
                 );
               },
             )
           : Container(
               color: Colors.grey[300],
-              child: const Icon(Icons.restaurant, size: 80, color: Colors.grey),
+              child: Center(
+                child: Image.asset(
+                  'assets/fallback.png',
+                  width: 80,
+                  height: 80,
+                  filterQuality: FilterQuality.none,
+                ),
+              ),
             ),
     );
   }
@@ -152,14 +164,14 @@ class _PaginaDetalhesState extends State<PaginaDetalhes> {
       children: [
         // Tempo
         Expanded(
-          child: _construirCardInfo(Icons.access_time, 'Tempo', tempoTexto),
+          child: _construirCardInfo('assets/relogio.png', 'Tempo', tempoTexto),
         ),
         const SizedBox(width: 12),
 
         // Porções
         Expanded(
           child: _construirCardInfo(
-            Icons.people,
+            'assets/Pessoas.png',
             'Porções',
             widget.receita.porcoes != null
                 ? '${widget.receita.porcoes}'
@@ -171,7 +183,7 @@ class _PaginaDetalhesState extends State<PaginaDetalhes> {
         // Avaliação
         Expanded(
           child: _construirCardInfo(
-            Icons.star,
+            'assets/estrela.png',
             'Avaliação',
             widget.receita.avaliacao != null
                 ? widget.receita.avaliacao!.toStringAsFixed(1)
@@ -182,7 +194,7 @@ class _PaginaDetalhesState extends State<PaginaDetalhes> {
     );
   }
 
-  Widget _construirCardInfo(IconData icone, String titulo, String valor) {
+  Widget _construirCardInfo(String caminhoImagem, String titulo, String valor) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -199,7 +211,12 @@ class _PaginaDetalhesState extends State<PaginaDetalhes> {
       ),
       child: Column(
         children: [
-          Icon(icone, size: 28, color: const Color(0xFF3e8948)),
+          Image.asset(
+            caminhoImagem,
+            width: 28,
+            height: 28,
+            filterQuality: FilterQuality.none,
+          ),
           const SizedBox(height: 4),
           Text(
             titulo,

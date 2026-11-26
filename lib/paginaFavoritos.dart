@@ -64,16 +64,21 @@ class _PaginaFavoritosState extends State<PaginaFavoritos> {
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: const [
-            Icon(Icons.favorite_border, size: 64, color: Colors.black38),
-            SizedBox(height: 16),
-            Text(
+          children: [
+            Image.asset(
+              'assets/favoritosVazio.png',
+              width: 64,
+              height: 64,
+              filterQuality: FilterQuality.none,
+            ),
+            const SizedBox(height: 16),
+            const Text(
               'Nenhum favorito ainda.',
               style: TextStyle(fontSize: 18, color: Colors.black54),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: 8),
-            Text(
+            const SizedBox(height: 8),
+            const Text(
               'Adicione receitas aos favoritos para vê-las aqui.',
               style: TextStyle(fontSize: 14, color: Colors.black38),
               textAlign: TextAlign.center,
@@ -130,7 +135,14 @@ class _PaginaFavoritosState extends State<PaginaFavoritos> {
                     width: 64,
                     height: 64,
                     color: Colors.grey[300],
-                    child: const Icon(Icons.restaurant, color: Colors.grey),
+                    child: Center(
+                      child: Image.asset(
+                        'assets/fallback.png',
+                        width: 36,
+                        height: 36,
+                        filterQuality: FilterQuality.none,
+                      ),
+                    ),
                   );
                 },
               ),
@@ -152,10 +164,11 @@ class _PaginaFavoritosState extends State<PaginaFavoritos> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(
-                        Icons.access_time,
-                        size: 14,
-                        color: Colors.black54,
+                      Image.asset(
+                        'assets/relogio.png',
+                        width: 14,
+                        height: 14,
+                        filterQuality: FilterQuality.none,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -174,7 +187,12 @@ class _PaginaFavoritosState extends State<PaginaFavoritos> {
               onPressed: () {
                 widget.favoritosEstado.removerFavorito(receita.id);
               },
-              icon: const Icon(Icons.favorite, color: Colors.red),
+              icon: Image.asset(
+                'assets/favoritos.png',
+                width: 24,
+                height: 24,
+                filterQuality: FilterQuality.none,
+              ),
             ),
           ],
         ),
