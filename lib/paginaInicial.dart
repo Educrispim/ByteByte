@@ -4,7 +4,6 @@ import 'package:projetoflutteraula02/paginaFavoritos.dart';
 import 'package:projetoflutteraula02/receita.dart';
 import 'package:projetoflutteraula02/receita_api.dart';
 
-
 class PaginaInicial extends StatefulWidget {
   const PaginaInicial({super.key});
 
@@ -24,6 +23,10 @@ class _PaginaInicialState extends State<PaginaInicial> {
   void initState() {
     super.initState();
     _carregarReceitas();
+
+    _controller.addListener(() {
+      setState(() {});
+    });
   }
 
   @override
@@ -34,9 +37,9 @@ class _PaginaInicialState extends State<PaginaInicial> {
 
   Future<void> _carregarReceitas() async {
     setState(() {
-          _carregando = true;
-          _erroCarregamento = null;
-        });
+      _carregando = true;
+      _erroCarregamento = null;
+    });
 
     try {
       final receitas = await ReceitaApi.buscarReceitas();
@@ -46,10 +49,42 @@ class _PaginaInicialState extends State<PaginaInicial> {
       });
     } catch (erro) {
       setState(() {
-              _erroCarregamento = erro.toString();
-              _carregando = false;
-            });
+        _erroCarregamento = erro.toString();
+        _carregando = false;
+      });
     }
+  }
+
+  void _tentarNovamente() {
+    _carregarReceitas();
+  }
+
+  Future<void> _pesquisarReceitas(String termo) async {
+    setState(() {
+      _carregando = true;
+      _erroCarregamento = null;
+    });
+    try {
+      final receitas = await ReceitaApi.pesquisarReceitas(termo);
+      setState(() {
+        _receitas = receitas;
+        _carregando = false;
+      });
+    } catch (erro) {
+      setState(() {
+        _erroCarregamento = erro.toString();
+        _carregando = false;
+      });
+    }
+  }
+
+  void _limparPesquisa() {
+    _controller.clear();
+    setState(() {
+      _mensagemErro = null;
+      _termoPesquisado = null;
+    });
+    _carregarReceitas();
   }
 
   // Como se fosse um construtor pra as imagens em pixelart
@@ -102,11 +137,15 @@ class _PaginaInicialState extends State<PaginaInicial> {
                   width: 72,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
-                    return Container (
+                    return Container(
                       height: 72,
                       width: 72,
                       color: Colors.grey[300],
-                      child: const Icon(Icons.restaurant, size: 26, color: Colors.grey,),
+                      child: const Icon(
+                        Icons.restaurant,
+                        size: 26,
+                        color: Colors.grey,
+                      ),
                     );
                   },
                   loadingBuilder: (context, child, loadingProgress) {
@@ -115,7 +154,7 @@ class _PaginaInicialState extends State<PaginaInicial> {
                       height: 72,
                       width: 72,
                       color: Colors.grey[300],
-                      child: const Center (
+                      child: const Center(
                         child: SizedBox(
                           width: 24,
                           height: 24,
@@ -139,13 +178,17 @@ class _PaginaInicialState extends State<PaginaInicial> {
                         fontWeight: FontWeight.bold,
                       ),
                       maxLines: 2,
-                      overflow: TextOverflow.ellipsis, // Corta nomes muito longos
+                      overflow:
+                          TextOverflow.ellipsis, // Corta nomes muito longos
                     ),
                     const SizedBox(height: 6),
                     // Tipos de refeição
                     Text(
                       descricao,
-                      style: const TextStyle(fontSize: 12, color: Colors.black87),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black87,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -184,13 +227,21 @@ class _PaginaInicialState extends State<PaginaInicial> {
   }
 
   void _realizarBusca() {
+    if (_carregando) return;
+
     final erro = _validar(_controller.text);
     setState(() {
       _mensagemErro = erro;
-      if (erro == null) {
-        _termoPesquisado = _controller.text.trim();
-      }
     });
+
+    // Se a validação passou, executa a pesquisa
+    if (erro == null) {
+      final termo = _controller.text.trim();
+      _pesquisarReceitas(termo);
+      setState(() {
+        _termoPesquisado = termo;
+      });
+    }
   }
 
   Widget _barraDeBusca(BuildContext contexto) {
@@ -218,11 +269,19 @@ class _PaginaInicialState extends State<PaginaInicial> {
                     maxLines: null,
                     expands: true,
                     textAlignVertical: TextAlignVertical.center,
+                    onSubmitted: (_) => _realizarBusca(),
                     decoration: InputDecoration(
                       prefixIcon: Padding(
                         padding: const EdgeInsets.all(10),
                         child: _imagemPixelArt('assets/lupa.png', 24),
                       ),
+                      suffixIcon: _controller.text.isNotEmpty
+                          ? IconButton(
+                              onPressed: _limparPesquisa,
+                              icon: const Icon(Icons.clear, size: 20),
+                              padding: EdgeInsets.zero,
+                            )
+                          : null,
                       hintText: 'Buscar receitas...',
                       filled: true,
                       fillColor: Colors.grey[200],
@@ -238,14 +297,18 @@ class _PaginaInicialState extends State<PaginaInicial> {
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.zero,
                         borderSide: BorderSide(
-                          color: _mensagemErro != null ? Colors.red : Colors.black,
+                          color: _mensagemErro != null
+                              ? Colors.red
+                              : Colors.black,
                           width: 2.0,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.zero,
                         borderSide: BorderSide(
-                          color: _mensagemErro != null ? Colors.red : Colors.black,
+                          color: _mensagemErro != null
+                              ? Colors.red
+                              : Colors.black,
                           width: 2.0,
                         ),
                       ),
@@ -266,7 +329,7 @@ class _PaginaInicialState extends State<PaginaInicial> {
                   ],
                 ),
                 child: ElevatedButton(
-                  onPressed: _realizarBusca,
+                  onPressed: _carregando ? null : _realizarBusca,
                   style: ElevatedButton.styleFrom(
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     minimumSize: Size.zero,
@@ -274,16 +337,27 @@ class _PaginaInicialState extends State<PaginaInicial> {
                       borderRadius: BorderRadius.zero,
                     ),
                     side: const BorderSide(color: Colors.black, width: 2.0),
-                    backgroundColor: const Color(0xFF56E39F),
+                    backgroundColor: _carregando
+                        ? Colors.grey
+                        : const Color(0xFF56E39F),
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                   ),
-                  child: const Text(
-                    'Buscar',
-                    style: TextStyle(
-                      color: Color(0xFF1E352F),
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  child: _carregando
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Buscar',
+                          style: TextStyle(
+                            color: Color(0xFF1E352F),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
               ),
             ],
@@ -310,6 +384,15 @@ class _PaginaInicialState extends State<PaginaInicial> {
               ),
             ),
           ),
+        TextButton.icon(
+          onPressed: _limparPesquisa,
+          icon: const Icon(Icons.close, size: 16),
+          label: const Text('Limpar'),
+          style: TextButton.styleFrom(
+            foregroundColor: const Color(0xFF3e8948),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+          ),
+        ),
       ],
     );
   }
@@ -386,7 +469,11 @@ class _PaginaInicialState extends State<PaginaInicial> {
             const SizedBox(height: 20),
             const Text(
               'Bem-vindo ao seu Mundo Digital de Receitas!',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0XFF1E352F)),
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Color(0XFF1E352F),
+              ),
             ),
             const SizedBox(height: 24),
             // Barra de pesquisa e botão
@@ -398,36 +485,88 @@ class _PaginaInicialState extends State<PaginaInicial> {
                 child: Padding(
                   padding: EdgeInsets.all(32),
                   child: CircularProgressIndicator(),
-              ),
-            )
+                ),
+              )
             else if (_erroCarregamento != null)
               Center(
                 child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      'Erro ao carregat receitas: \n$_erroCarregamento',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.red),
-                    ),
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 64,
+                        color: Colors.red,
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Erro ao carregar receitas',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _erroCarregamento!,
+                        style: const TextStyle(color: Colors.black54),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 24),
+                      ElevatedButton.icon(
+                        onPressed: _tentarNovamente,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Tentar Novamente'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF56E39F),
+                          foregroundColor: const Color(0xFF1E352F),
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.zero,
+                            side: BorderSide(color: Colors.black, width: 2.0),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               )
             else if (_receitas.isEmpty)
-              const Center(
+              Center(
                 child: Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Text(
-                      'Nenhuma Receita encontrada.',
-                      style: TextStyle(fontSize: 16, color: Colors.black54),
-                    ),
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      Icon(Icons.search_off, size: 64, color: Colors.black38),
+                      SizedBox(height: 16),
+                      Text(
+                        'Nenhuma receita encontrada.',
+                        style: TextStyle(fontSize: 18, color: Colors.black54),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Tente buscar por outro termo.',
+                        style: TextStyle(fontSize: 14, color: Colors.black38),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
                 ),
               )
             else
-              ...(_receitas.map((receita) {
+              ..._receitas.map((receita) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: _cartaoReceita(receita),
                 );
-              }).toList()),
+              }),
           ],
         ),
       ),
