@@ -8,7 +8,7 @@ class Receita {
   final int? tempoCozimento;
   final int? porcoes;
   final double? avaliacao;
-  final list<String> tiposRefeicao;
+  final List<String> tiposRefeicao;
 
   Receita({
     required this.id,
@@ -59,6 +59,8 @@ class Receita {
       porcoes: lerInteiro(json['servings']),
       avaliacao: (json['rating'] as num?)?.toDouble(),
       tiposRefeicao: lerLista(json['mealType']),
+      tempoCozimento: lerInteiro(json['cookTimeMinutes']),
+      tempoPreparo: lerInteiro(json['prepTimeMinutes']),
     );
   }
 

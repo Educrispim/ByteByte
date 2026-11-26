@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:projetoflutteraula02/paginaExplorar.dart';
 import 'package:projetoflutteraula02/paginaFavoritos.dart';
+import 'package:projetoflutteraula02/receita.dart';
+import 'package:projetoflutteraula02/receita_api.dart';
+
 
 class PaginaInicial extends StatefulWidget {
   const PaginaInicial({super.key});
@@ -13,11 +16,40 @@ class _PaginaInicialState extends State<PaginaInicial> {
   final TextEditingController _controller = TextEditingController();
   String? _mensagemErro;
   String? _termoPesquisado;
+  List<Receita> _receitas = [];
+  bool _carregando = false;
+  String? _erroCarregamento;
+
+  @override
+  void initState() {
+    super.initState();
+    _carregarReceitas();
+  }
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _carregarReceitas() async {
+    setState(() {
+          _carregando = true;
+          _erroCarregamento = null;
+        });
+
+    try {
+      final receitas = await ReceitaApi.buscarReceitas();
+      setState(() {
+        _receitas = receitas;
+        _carregando = false;
+      });
+    } catch (erro) {
+      setState(() {
+              _erroCarregamento = erro.toString();
+              _carregando = false;
+            });
+    }
   }
 
   // Como se fosse um construtor pra as imagens em pixelart
@@ -31,12 +63,15 @@ class _PaginaInicialState extends State<PaginaInicial> {
   }
 
   // Card de receita com imagem, descrição e tempo estimado
-  Widget _cartaoReceita(
-      String nome,
-      String caminhoIcone,
-      String descricao,
-      String tempoEstimado,
-      ) {
+  Widget _cartaoReceita(Receita receita) {
+    final tempoTexto = receita.tempoTotalMinutos != null
+        ? '${receita.tempoTotalMinutos} min'
+        : 'Tempo não informado';
+
+    final descricao = receita.tiposRefeicao.isNotEmpty
+        ? receita.tiposRefeicao.join(', ')
+        : 'Receita deliciosa';
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -59,16 +94,36 @@ class _PaginaInicialState extends State<PaginaInicial> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Espaço reservado para imagem da receita
-              Container(
-                height: 72,
-                width: 72,
-                color: Colors.grey[300],
-                child: const Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.image, size: 48, color: Colors.grey),
-                    SizedBox(height: 4),
-                  ],
+              ClipRRect(
+                borderRadius: BorderRadius.zero,
+                child: Image.network(
+                  receita.imagem,
+                  height: 72,
+                  width: 72,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container (
+                      height: 72,
+                      width: 72,
+                      color: Colors.grey[300],
+                      child: const Icon(Icons.restaurant, size: 26, color: Colors.grey,),
+                    );
+                  },
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Container(
+                      height: 72,
+                      width: 72,
+                      color: Colors.grey[300],
+                      child: const Center (
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(width: 10),
@@ -76,27 +131,23 @@ class _PaginaInicialState extends State<PaginaInicial> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Ícone e nome da receita
-                    Row(
-                      children: [
-                        _imagemPixelArt(caminhoIcone, 25),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            nome,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
+                    // Nome da receita
+                    Text(
+                      receita.nome,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis, // Corta nomes muito longos
                     ),
                     const SizedBox(height: 6),
-                    // Breve descrição da receita
+                    // Tipos de refeição
                     Text(
                       descricao,
                       style: const TextStyle(fontSize: 12, color: Colors.black87),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
@@ -111,7 +162,7 @@ class _PaginaInicialState extends State<PaginaInicial> {
               const Icon(Icons.access_time, size: 16, color: Colors.black54),
               const SizedBox(width: 4),
               Text(
-                'Tempo estimado: $tempoEstimado',
+                'Tempo estimado: $tempoTexto',
                 style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ],
@@ -342,20 +393,41 @@ class _PaginaInicialState extends State<PaginaInicial> {
             _barraDeBusca(context),
             const SizedBox(height: 24),
             // Lista de receitas
-            _cartaoReceita(
-              'Pizza Margherita',
-              'assets/pizza.png',
-              'Pizza tradicional com molho de tomate, mozzarella fresca e folhas de manjericão.',
-              '30 min',
-            ),
-            const SizedBox(height: 16),
-            _cartaoReceita(
-              'Sopa de Legumes',
-              'assets/sopaLegume.png',
-              'Sopa nutritiva com cenoura, batata, abóbora e temperos frescos da horta.',
-              '45 min',
-            ),
-            const SizedBox(height: 16),
+            if (_carregando)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: CircularProgressIndicator(),
+              ),
+            )
+            else if (_erroCarregamento != null)
+              Center(
+                child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      'Erro ao carregat receitas: \n$_erroCarregamento',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                ),
+              )
+            else if (_receitas.isEmpty)
+              const Center(
+                child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Text(
+                      'Nenhuma Receita encontrada.',
+                      style: TextStyle(fontSize: 16, color: Colors.black54),
+                    ),
+                ),
+              )
+            else
+              ...(_receitas.map((receita) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: _cartaoReceita(receita),
+                );
+              }).toList()),
           ],
         ),
       ),
