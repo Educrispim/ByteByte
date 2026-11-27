@@ -1,17 +1,25 @@
-# projetoflutteraula02
+# ByteByte
 
-A new Flutter project.
+Aplicativo Flutter de receitas culinárias que consome a API pública DummyJSON Recipes, desenvolvido para a disciplina de introdução a Flutter.
 
-## Getting Started
+## Funcionalidades
 
-This project is a starting point for a Flutter application.
+- Listagem inicial automática e pesquisa remota por nome (com validação de campo vazio e botão para limpar).
+- Tela de detalhes com imagem, tempos, porções, avaliação, ingredientes e modo de preparo, reaproveitando o objeto completo retornado pela listagem/pesquisa.
+- Favoritos mantidos em memória durante a sessão, sem duplicatas por ID.
+- Tela Explorar com filtro por tipo de refeição e ranking das receitas mais bem avaliadas.
+- Tratamento de carregamento, falha de rede/API (com nova tentativa) e busca sem resultados.
 
-A few resources to get you started if this is your first Flutter project:
+## Dependências e SDK
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- **SDK:** Flutter (canal stable) e Dart `^3.13.5`
+- **Dependências:** `flutter`, `http: ^1.6.0`, `cupertino_icons: ^1.0.8` e `flutter_lints: ^6.0.0`
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Como executar
+
+Com o Flutter instalado e um emulador ou dispositivo conectado, execute na pasta do projeto:
+
+```bash
+flutter pub get
+flutter run
+```
